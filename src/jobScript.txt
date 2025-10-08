@@ -1,0 +1,21 @@
+#!/bin/bash --login
+
+#$ -cwd
+#$ -N Task_Name
+#$ -m bea
+#$ -M haodong.xie@manchester.ac.uk
+#$ -l a100=1
+#$ -pe smp.pe 12
+
+
+export OMP_NUM_THREADS=$NSLOTS
+
+echo "Job is using $NGPUS GPU(s) with ID(s) $CUDA_VISIBLE_DEVICES and $NSLOTS CPU core(s)"
+
+nvidia-smi
+
+source activate mmvae
+
+which python
+
+CUDA_LAUNCH_BLOCKING=1 CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES python main.py --model cubISft --learn-prior --obj dreg --looser --epochs 100 --batch-size 256  --latent-dim 128 --llik_scaling 0.002
